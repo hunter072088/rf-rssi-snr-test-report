@@ -201,6 +201,9 @@ for freq in [1340, 1440]:
     plt.ylabel("實測回報 RSSI (dBm)", fontsize=12, labelpad=8)
     plt.grid(True, linestyle="--", alpha=0.6)
     plt.legend(loc="upper left", frameon=True, shadow=True, fontsize=10)
+    # Scale adjustment based on user feedback
+    plt.ylim(-96, -50)
+    plt.yticks(np.arange(-95, -45, 5))
     plt.tight_layout()
     chart_path = os.path.join(CHARTS_DIR, f"rssi_linearity_{freq}mhz.png")
     plt.savefig(chart_path)
