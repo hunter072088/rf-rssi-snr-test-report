@@ -8,6 +8,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chart.js Zoom Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
     <!-- FontAwesome CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts: Inter -->
@@ -359,9 +362,14 @@
             <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-chart-line text-blue-600"></i>
-                    <span class="text-sm font-bold text-slate-800">互動圖表分析：滑鼠移至圖表上可自動顯示該縱軸全部機台數據</span>
+                    <span class="text-sm font-bold text-slate-800">互動圖表分析：滑鼠移至圖表上可顯示該縱軸數據，支援滑鼠滾輪放大/縮小與拖曳</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetZoom()" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-expand"></i> 重設縮放
+                        </button>
+                    </div>
                     <div class="flex items-center gap-2">
                         <label class="text-xs font-semibold text-slate-600">選擇頻率:</label>
                         <select id="chart-freq-filter" onchange="updateCharts()" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs rounded-lg p-2 font-medium focus:ring-blue-500 focus:border-blue-500">
@@ -406,9 +414,9 @@
                             </h4>
                             <p class="text-xs text-slate-500 mt-0.5">橫軸為理論輸入強度 (dBm)，包含各 Waveform 之對應門檻</p>
                         </div>
-                        <span class="text-xs text-purple-700 bg-purple-50 px-2 py-1 rounded font-semibold">滑鼠懸停顯示全部數值</span>
+                        <span class="text-xs text-purple-700 bg-purple-50 px-2 py-1 rounded font-semibold">滑鼠懸停顯示數值 / 滾輪縮放</span>
                     </div>
-                    <div class="chart-container" style="height: 400px;">
+                    <div class="chart-container" style="height: 440px;">
                         <canvas id="snrChart"></canvas>
                     </div>
                 </div>
@@ -422,7 +430,7 @@
                             </h4>
                             <p class="text-xs text-slate-500 mt-0.5">實測 RSSI vs 理論基準輸入線 (已放大 Scale 顯示差異)</p>
                         </div>
-                        <span class="text-xs text-blue-700 bg-blue-50 px-2 py-1 rounded font-semibold">Mode: Index</span>
+                        <span class="text-xs text-blue-700 bg-blue-50 px-2 py-1 rounded font-semibold">滾輪縮放</span>
                     </div>
                     <div class="chart-container">
                         <canvas id="linearityChart"></canvas>
@@ -438,7 +446,7 @@
                             </h4>
                             <p class="text-xs text-slate-500 mt-0.5">Delta = 實測 RSSI - 理論值 (±1.0dB 綠色理想帶)</p>
                         </div>
-                        <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-1 rounded font-semibold">Mode: Index</span>
+                        <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-1 rounded font-semibold">滾輪縮放</span>
                     </div>
                     <div class="chart-container">
                         <canvas id="deltaChart"></canvas>
@@ -547,13 +555,13 @@
                 1390: [ {r1:"54~55",s1:"19~20",r2:"55",s2:"18~19"}, {r1:"65",s1:"17~18",r2:"66",s2:"16~17"}, {r1:"75",s1:"17~18",r2:"76",s2:"16~17"}, {r1:"85",s1:"9~10",r2:"86",s2:"9~10"}, {r1:"89",s1:"5~6",r2:"90~91",s2:"4~5"} ],
                 1440: [ {r1:"54~55",s1:"19~20",r2:"56",s2:"18~20"}, {r1:"66",s1:"17~18",r2:"67~68",s2:"17~18"}, {r1:"76",s1:"17~18",r2:"77",s2:"15~17"}, {r1:"85~86",s1:"9~10",r2:"86~87",s2:"7~9"}, {r1:"90",s1:"4~5",r2:"92",s2:"3~5"} ],
                 1490: [ {r1:"54~55",s1:"19~20",r2:"56",s2:"18~19"}, {r1:"66",s1:"16~18",r2:"67",s2:"16~18"}, {r1:"76",s1:"16~18",r2:"77",s2:"15~17"}, {r1:"86",s1:"9~11",r2:"86~87",s2:"8~9"}, {r1:"90~91",s1:"5",r2:"92",s2:"3~5"} ],
-                1540: [ {r1:"56~57",s1:"19~20",r2:"57~60",s2:"17~18"}, {r1:"68",s1:"17~18",r2:"69",s2:"16~17"}, {r1:"77",s1:"16~17",r2:"79",s2:"14~15"}, {r1:"87",s1:"8~9",r2:"88",s2:"7~8"}, {r1:"92",s1:"3~4",r2:"93",s2:"3~4"} ]
+                1540: [ {r1:"56~57",s1:"19~20",r2:"57~60",s2:"17~18"}, {r1:"68",s1:"17~18",r2:"69",s2:"16~17"}, {r1":"77",s1:"16~17",r2:"79",s2:"14~15"}, {r1:"87",s1:"8~9",r2:"88",s2:"7~8"}, {r1:"92",s1:"3~4",r2:"93",s2:"3~4"} ]
             },
             "1002": {
-                1340: [ {r1:"53",s1:"14",r2:"55",s2:"12~13"}, {r1:"64",s1:"12~13",r2:"66",s2:"12~13"}, {r1:"74",s1:"13~14",r2:"76",s2:"11~13"}, {r1:"83~84",s1:"8~10",r2:"85~86",s2:"8~10"}, {r1:"89",s1:"5~7",r2:"90~91",s2:"5~6"} ],
-                1390: [ {r1:"51~52",s1:"11~12",r2:"53",s2:"11~12"}, {r1:"62~63",s1:"11~12",r2:"64",s2:"10~11"}, {r1:"72~73",s1:"11~12",r2:"74",s2:"11~12"}, {r1:"82",s1:"8~10",r2:"84",s2:"9~10"}, {r1:"87",s1:"6~8",r2:"89",s2:"5~7"} ],
-                1440: [ {r1:"52~53",s1:"11",r2:"53~54",s2:"10~11"}, {r1:"63",s1:"10~11",r2:"65",s2:"10~11"}, {r1:"73",s1:"10~11",r2:"75",s2:"10~11"}, {r1:"83",s1:"8~10",r2:"84~85",s2:"7~9"}, {r1:"88",s1:"5~7",r2:"89",s2:"5~7"} ],
-                1490: [ {r1:"51~53",s1:"10~11",r2:"53",s2:"9~10"}, {r1:"63",s1:"9~10",r2:"64~65",s2:"9~10"}, {r1:"73",s1:"9~10",r2:"74",s2:"9~10"}, {r1:"83",s1:"8~10",r2:"84",s2:"7~9"}, {r1:"88",s1:"5~8",r2:"89",s2:"5~7"} ],
+                1340: [ {r1:"53",s1:"14",r2:"55",s2:"12~13"}, {r1:"64",s1:"12~13",r2:"66",s2:"12~13"}, {r1":"74",s1:"13~14",r2:"76",s2:"11~13"}, {r1:"83~84",s1:"8~10",r2:"85~86",s2:"8~10"}, {r1:"89",s1:"5~7",r2:"90~91",s2:"5~6"} ],
+                1390: [ {r1:"51~52",s1:"11~12",r2:"53",s2:"11~12"}, {r1:"62~63",s1:"11~12",r2:"64",s2:"10~11"}, {r1":"72~73",s1:"11~12",r2:"74",s2:"11~12"}, {r1:"82",s1:"8~10",r2:"84",s2:"9~10"}, {r1:"87",s1:"6~8",r2:"89",s2:"5~7"} ],
+                1440: [ {r1:"52~53",s1:"11",r2:"53~54",s2:"10~11"}, {r1:"63",s1:"10~11",r2:"65",s2:"10~11"}, {r1":"73",s1:"10~11",r2:"75",s2:"10~11"}, {r1:"83",s1:"8~10",r2:"84~85",s2:"7~9"}, {r1:"88",s1:"5~7",r2:"89",s2:"5~7"} ],
+                1490: [ {r1:"51~53",s1:"10~11",r2:"53",s2:"9~10"}, {r1:"63",s1:"9~10",r2:"64~65",s2:"9~10"}, {r1":"73",s1:"9~10",r2:"74",s2:"9~10"}, {r1:"83",s1:"8~10",r2:"84",s2:"7~9"}, {r1:"88",s1:"5~8",r2:"89",s2:"5~7"} ],
                 1540: [ {r1:"53~54",s1:"9~10",r2:"55",s2:"9"}, {r1:"65",s1:"9~10",r2:"66",s2:"9"}, {r1:"74",s1:"9~10",r2:"76",s2:"9"}, {r1:"84",s1:"7~8",r2:"86",s2:"6~8"}, {r1:"89",s1:"4~6",r2:"90~91",s2:"4~6"} ]
             },
             "1004": {
@@ -796,9 +804,30 @@
                     bodyFont: { size: 11, family: 'monospace' },
                     borderColor: 'rgba(255, 255, 255, 0.15)',
                     borderWidth: 1
+                },
+                zoom: {
+                    zoom: {
+                        wheel: {
+                            enabled: true,
+                        },
+                        pinch: {
+                            enabled: true
+                        },
+                        mode: 'xy',
+                    },
+                    pan: {
+                        enabled: true,
+                        mode: 'xy',
+                    }
                 }
             }
         };
+
+        function resetZoom() {
+            if (linearityChart) linearityChart.resetZoom();
+            if (deltaChart) deltaChart.resetZoom();
+            if (snrChart) snrChart.resetZoom();
+        }
 
         function initCharts() {
             // Chart 1: Linearity Chart
@@ -837,7 +866,7 @@
                 }
             });
 
-            // Chart 3: SNR Chart (with 3dB threshold)
+            // Chart 3: SNR Chart (with threshold lines)
             const ctx3 = document.getElementById('snrChart').getContext('2d');
             snrChart = new Chart(ctx3, {
                 type: 'line',
@@ -864,10 +893,11 @@
             const isAnt1 = selectedAnt === 'ANT1';
 
             const fSpec = freqSpecs.find(f => f.freq === selectedFreq);
+            // Update X-axis labels to only show the theoretical RSSI value, not the attenuation
             const xLabels = attenSteps.map(atten => {
                 const totalLoss = fSpec.loss + atten;
                 const theoRssi = (fSpec.tx - totalLoss).toFixed(1);
-                return `${theoRssi} dBm (衰減${atten}dB)`;
+                return `${theoRssi} dBm`;
             });
 
             const theoRssiValues = attenSteps.map(atten => {
@@ -892,14 +922,64 @@
             // Delta Datasets
             const deltaDatasets = [];
 
-            // SNR Datasets
+            // SNR Datasets - Add all Waveform threshold lines
             const snrDatasets = [
                 {
-                    label: 'SNR門檻線 (3 dB)',
-                    data: [3, 3, 3, 3, 3],
+                    label: '控制門檻 (4 dB)',
+                    data: Array(attenSteps.length).fill(4),
                     borderColor: '#dc2626',
                     backgroundColor: '#dc2626',
-                    borderWidth: 1.8,
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: 'WF1: BPSK (6 dB)',
+                    data: Array(attenSteps.length).fill(6),
+                    borderColor: '#ea580c',
+                    backgroundColor: '#ea580c',
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: 'WF2: QPSK 1/2 (9 dB)',
+                    data: Array(attenSteps.length).fill(9),
+                    borderColor: '#0284c7',
+                    backgroundColor: '#0284c7',
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: 'WF3: QPSK 2/3 (13 dB)',
+                    data: Array(attenSteps.length).fill(13),
+                    borderColor: '#8b5cf6',
+                    backgroundColor: '#8b5cf6',
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: 'WF4: 16QAM 1/2 (16 dB)',
+                    data: Array(attenSteps.length).fill(16),
+                    borderColor: '#0d9488',
+                    backgroundColor: '#0d9488',
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: 'WF5: 16QAM 2/3 (20 dB)',
+                    data: Array(attenSteps.length).fill(20),
+                    borderColor: '#475569',
+                    backgroundColor: '#475569',
+                    borderWidth: 1.5,
                     borderDash: [4, 4],
                     pointRadius: 0,
                     fill: false

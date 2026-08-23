@@ -169,16 +169,25 @@ for freq in [1340, 1390, 1440, 1490, 1540]:
     for dut in dut_ids:
         dut_rows = [r for r in raw_dataset if r["dut"] == dut and r["freq"] == freq]
         snr_vals = [r["s1_val"] for r in dut_rows]
-        plt.plot(theo_rssis, snr_vals, marker='o', linewidth=2, label=f'DUT ID: {dut}', color=dut_colors[dut])
+        plt.plot(theo_rssis, snr_vals, marker='o', linewidth=2, label=f'ID: {dut}', color=dut_colors[dut])
         
     plt.title(f"{freq} MHz SNR 隨理論輸入 RSSI 衰減特徵曲線", fontsize=14, fontweight='bold', pad=12)
     plt.xlabel("理論輸入信號強度 (Theoretical RSSI, dBm)", fontsize=12, labelpad=8)
     plt.ylabel("實測解調訊噪比 SNR (dB)", fontsize=12, labelpad=8)
     plt.grid(True, linestyle="--", alpha=0.6)
-    plt.legend(loc="upper right", frameon=True, shadow=True, fontsize=10)
+    
+    # Annotate sensitivity thresholds (Waveforms)
+    plt.axhline(y=4, color='#dc2626', linestyle=':', alpha=0.7, label='控制門檻 (4 dB)')
+    plt.axhline(y=6, color='#ea580c', linestyle=':', alpha=0.7, label='WF1: BPSK (6 dB)')
+    plt.axhline(y=9, color='#0284c7', linestyle=':', alpha=0.7, label='WF2: QPSK 1/2 (9 dB)')
+    plt.axhline(y=13, color='#8b5cf6', linestyle=':', alpha=0.7, label='WF3: QPSK 2/3 (13 dB)')
+    plt.axhline(y=16, color='#0d9488', linestyle=':', alpha=0.7, label='WF4: 16QAM 1/2 (16 dB)')
+    plt.axhline(y=20, color='#475569', linestyle=':', alpha=0.7, label='WF5: 16QAM 2/3 (20 dB)')
+    
+    plt.legend(loc="upper right", frameon=True, shadow=True, fontsize=8, ncol=2)
     plt.ylim(-1, 24)
-    # Annotate sensitivity threshold
-    plt.axhline(y=3, color='red', linestyle=':', alpha=0.7, label='靈敏度臨界門檻 (3 dB)')
+    # Set explicitly string labels for x-ticks to not show Attenuation 
+    plt.xticks(theo_rssis, [f"{v} dBm" for v in theo_rssis])
     plt.tight_layout()
     chart_path = os.path.join(CHARTS_DIR, f"snr_vs_rssi_{freq}mhz.png")
     plt.savefig(chart_path)
@@ -194,16 +203,16 @@ for freq in [1340, 1440]:
     for dut in dut_ids:
         dut_rows = [r for r in raw_dataset if r["dut"] == dut and r["freq"] == freq]
         r1_vals = [r["r1_val"] for r in dut_rows]
-        plt.plot(theo_rssis, r1_vals, marker='s', markersize=6, linewidth=1.8, label=f'DUT ID: {dut}', color=dut_colors[dut])
+        plt.plot(theo_rssis, r1_vals, marker='s', markersize=6, linewidth=1.8, label=f'ID: {dut}', color=dut_colors[dut])
         
     plt.title(f"{freq} MHz 接收機 RSSI 實測值 vs 理論輸入強度線性圖", fontsize=14, fontweight='bold', pad=12)
     plt.xlabel("理論輸入信號強度 (Theoretical RSSI, dBm)", fontsize=12, labelpad=8)
     plt.ylabel("實測回報 RSSI (dBm)", fontsize=12, labelpad=8)
     plt.grid(True, linestyle="--", alpha=0.6)
     plt.legend(loc="upper left", frameon=True, shadow=True, fontsize=10)
-    # Scale adjustment based on user feedback
     plt.ylim(-96, -50)
     plt.yticks(np.arange(-95, -45, 5))
+    plt.xticks(theo_rssis, [f"{v} dBm" for v in theo_rssis])
     plt.tight_layout()
     chart_path = os.path.join(CHARTS_DIR, f"rssi_linearity_{freq}mhz.png")
     plt.savefig(chart_path)
@@ -214,7 +223,7 @@ for freq in [1340, 1440]:
     for dut in dut_ids:
         dut_rows = [r for r in raw_dataset if r["dut"] == dut and r["freq"] == freq]
         delta_vals = [r["delta1"] for r in dut_rows]
-        plt.plot(theo_rssis, delta_vals, marker='^', markersize=6, linewidth=1.8, label=f'DUT ID: {dut}', color=dut_colors[dut])
+        plt.plot(theo_rssis, delta_vals, marker='^', markersize=6, linewidth=1.8, label=f'ID: {dut}', color=dut_colors[dut])
         
     plt.title(f"{freq} MHz RSSI 偏差值 Delta (實測 - 理論) 分布圖", fontsize=14, fontweight='bold', pad=12)
     plt.xlabel("理論輸入信號強度 (Theoretical RSSI, dBm)", fontsize=12, labelpad=8)
@@ -224,6 +233,7 @@ for freq in [1340, 1440]:
     plt.axhline(y=-1.0, color='green', linestyle=':', alpha=0.7)
     plt.grid(True, linestyle="--", alpha=0.6)
     plt.legend(loc="upper left", frameon=True, shadow=True, fontsize=10)
+    plt.xticks(theo_rssis, [f"{v} dBm" for v in theo_rssis])
     plt.tight_layout()
     chart_path = os.path.join(CHARTS_DIR, f"rssi_delta_{freq}mhz.png")
     plt.savefig(chart_path)
@@ -231,13 +241,12 @@ for freq in [1340, 1440]:
 
 # 3. Overall SNR Group Comparison Chart (All frequencies averaged)
 plt.figure(figsize=(10, 5.5), dpi=300)
-atten_labels = [f"Atten {a}dB" for a in atten_steps]
 for dut in dut_ids:
     avg_snrs = []
     for atten in atten_steps:
         snr_list = [r["s1_val"] for r in raw_dataset if r["dut"] == dut and r["atten"] == atten]
         avg_snrs.append(sum(snr_list) / len(snr_list))
-    plt.plot(atten_steps, avg_snrs, marker='o', linewidth=2.2, label=f'DUT ID: {dut}', color=dut_colors[dut])
+    plt.plot(atten_steps, avg_snrs, marker='o', linewidth=2.2, label=f'ID: {dut}', color=dut_colors[dut])
 
 plt.title("7 台受測機台全頻段平均 SNR 衰減特徵總對比 (個體群組分析)", fontsize=14, fontweight='bold', pad=12)
 plt.xlabel("可調衰減器設定 Attenuation (dB)", fontsize=12, labelpad=8)
@@ -246,6 +255,7 @@ plt.grid(True, linestyle="--", alpha=0.6)
 plt.axhspan(15, 21, color='purple', alpha=0.1, label='高 SNR 群組 (1001, 1005, 1006)')
 plt.axhspan(0, 14, color='orange', alpha=0.1, label='標準/個體差異群組 (1002, 1004, 1008, 1010)')
 plt.legend(loc="upper right", frameon=True, shadow=True, fontsize=10)
+plt.xticks(atten_steps, [f"{a} dB" for a in atten_steps])
 plt.tight_layout()
 chart_path = os.path.join(CHARTS_DIR, "snr_overall_group_comparison.png")
 plt.savefig(chart_path)
