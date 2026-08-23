@@ -49,15 +49,15 @@ doc.add_heading('H2-1500 RF 測試核心結論與檢修建議', level=2)
 
 p1 = doc.add_paragraph()
 p1.add_run('1. RSSI 讀值線性度優異 (Linearity)：\n').bold = True
-p1.add_run('7 台 DUT 在中高信號區間（-55 dBm 至 -86 dBm）表現出高度一致的線性度。實測 RSSI 與理論值的平均偏差僅在 +0.3 ~ +0.9 dB 之間，說明接收晶片 LNA/AGC 初始分段增益對應準確。')
+p1.add_run('7 台 DUT 在中高信號區間（-55 dBm 至 -86 dBm）表現出高度一致的線性度。實測 RSSI 與理論值的平均偏差僅在 +0.3 ~ +0.9 dB 之間。')
 
 p2 = doc.add_paragraph()
 p2.add_run('2. 雙天線通道對稱性良好 (ANT1 vs ANT2)：\n').bold = True
-p2.add_run('ANT1 與 ANT2 端口在相同輸入功率下的 RSSI 與 SNR 讀值差異平均均小於 0.5 dB，證實內部雙天線射頻前端通道高度對稱，硬體走線與匹配網路無明顯不平衡。')
+p2.add_run('ANT1 與 ANT2 端口在相同輸入功率下的 RSSI 與 SNR 讀值差異平均均小於 0.5 dB。')
 
 p3 = doc.add_paragraph()
 p3.add_run('3. SNR 個體誤差問題 (SNR Variance)：\n').bold = True
-r_warn = p3.add_run('不同機台在相同衰減條件下的解調 SNR 出現顯著差異。部分機台（如 1001, 1005, 1006）SNR 表現良好；而另部分機台（如 1002, 1004, 1008, 1010）SNR 整體偏低，顯示系統在底層信號處理或前端硬體上可能有潛在變異，尚待釐清。')
+r_warn = p3.add_run('不同機台在相同衰減條件下的解調 SNR 出現顯著差異。部分機台（如 1001, 1005, 1006）SNR 表現良好；而另部分機台（如 1002, 1004, 1008, 1010）SNR 整體偏低。')
 r_warn.font.color.rgb = RGBColor(0x8B, 0x00, 0x00)
 
 p4 = doc.add_paragraph()

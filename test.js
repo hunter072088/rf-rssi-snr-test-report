@@ -332,7 +332,7 @@
                     maintainAspectRatio: false,
                     ...commonInteractionOptions,
                     scales: {
-                        x: { title: { display: true, text: '理論輸入強度 (Theoretical RSSI, dBm)', font: { size: 11 } } },
+                        x: { type: 'linear', title: { display: true, text: '理論輸入強度 (Theoretical RSSI, dBm)', font: { size: 11 } } },
                         y: { title: { display: true, text: '實測 RSSI (dBm)', font: { size: 11 } }, suggestedMin: -96, suggestedMax: -50 }
                     }
                 }
@@ -348,7 +348,7 @@
                     maintainAspectRatio: false,
                     ...commonInteractionOptions,
                     scales: {
-                        x: { title: { display: true, text: '理論輸入強度 (Theoretical RSSI, dBm)', font: { size: 11 } } },
+                        x: { type: 'linear', title: { display: true, text: '理論輸入強度 (Theoretical RSSI, dBm)', font: { size: 11 } } },
                         y: { 
                             title: { display: true, text: '偏差 Delta (dB)', font: { size: 11 } },
                             suggestedMin: -1,
@@ -368,7 +368,7 @@
                     maintainAspectRatio: false,
                     ...commonInteractionOptions,
                     scales: {
-                        x: { title: { display: true, text: '理論輸入強度 (Theoretical RSSI, dBm)', font: { size: 12, weight: 'bold' } } },
+                        x: { type: 'linear', title: { display: true, text: '理論輸入強度 (Theoretical RSSI, dBm)', font: { size: 12, weight: 'bold' } } },
                         y: { title: { display: true, text: '實測解調 SNR (dB)', font: { size: 12, weight: 'bold' } }, min: 0, max: 24 }
                     }
                 }
@@ -401,7 +401,7 @@
             const linearityDatasets = [
                 {
                     label: '理論基準線',
-                    data: theoRssiValues,
+                    data: theoRssiValues.map(v => ({x: v, y: v})),
                     borderColor: '#334155',
                     backgroundColor: '#334155',
                     borderWidth: 2.5,
@@ -418,7 +418,7 @@
             const snrDatasets = [
                 {
                     label: '控制門檻 (4 dB)',
-                    data: Array(attenSteps.length).fill(4),
+                    data: theoRssiValues.map(v => ({x: v, y: 4})),
                     borderColor: '#dc2626',
                     backgroundColor: '#dc2626',
                     borderWidth: 1.5,
@@ -428,7 +428,7 @@
                 },
                 {
                     label: 'WF1: BPSK (6 dB)',
-                    data: Array(attenSteps.length).fill(6),
+                    data: theoRssiValues.map(v => ({x: v, y: 6})),
                     borderColor: '#ea580c',
                     backgroundColor: '#ea580c',
                     borderWidth: 1.5,
@@ -438,7 +438,7 @@
                 },
                 {
                     label: 'WF2: QPSK 1/2 (9 dB)',
-                    data: Array(attenSteps.length).fill(9),
+                    data: theoRssiValues.map(v => ({x: v, y: 9})),
                     borderColor: '#0284c7',
                     backgroundColor: '#0284c7',
                     borderWidth: 1.5,
@@ -448,7 +448,8 @@
                 },
                 {
                     label: 'WF3: QPSK 2/3 (13 dB)',
-                    data: Array(attenSteps.length).fill(13),
+                    hidden: true,
+                    data: theoRssiValues.map(v => ({x: v, y: 13})),
                     borderColor: '#8b5cf6',
                     backgroundColor: '#8b5cf6',
                     borderWidth: 1.5,
@@ -458,7 +459,8 @@
                 },
                 {
                     label: 'WF4: 16QAM 1/2 (16 dB)',
-                    data: Array(attenSteps.length).fill(16),
+                    hidden: true,
+                    data: theoRssiValues.map(v => ({x: v, y: 16})),
                     borderColor: '#0d9488',
                     backgroundColor: '#0d9488',
                     borderWidth: 1.5,
@@ -468,7 +470,8 @@
                 },
                 {
                     label: 'WF5: 16QAM 2/3 (20 dB)',
-                    data: Array(attenSteps.length).fill(20),
+                    hidden: true,
+                    data: theoRssiValues.map(v => ({x: v, y: 20})),
                     borderColor: '#475569',
                     backgroundColor: '#475569',
                     borderWidth: 1.5,
@@ -482,19 +485,22 @@
                 const color = dutColors[id] || '#64748b';
                 const dutData = rawDataset.filter(r => r.id === id && r.freq === selectedFreq);
 
-                const rssiVals = attenSteps.map(step => {
+                const rssiVals = attenSteps.map((step, idx) => {
                     const row = dutData.find(r => r.atten === step);
-                    return row ? (isAnt1 ? row.r1Val : row.r2Val) : null;
+                    const val = row ? (isAnt1 ? row.r1Val : row.r2Val) : null;
+                    return { x: theoRssiValues[idx], y: val };
                 });
 
-                const deltaVals = attenSteps.map(step => {
+                const deltaVals = attenSteps.map((step, idx) => {
                     const row = dutData.find(r => r.atten === step);
-                    return row ? (isAnt1 ? row.delta1 : row.delta2) : null;
+                    const val = row ? (isAnt1 ? row.delta1 : row.delta2) : null;
+                    return { x: theoRssiValues[idx], y: val };
                 });
 
-                const snrVals = attenSteps.map(step => {
+                const snrVals = attenSteps.map((step, idx) => {
                     const row = dutData.find(r => r.atten === step);
-                    return row ? (isAnt1 ? row.s1Val : row.s2Val) : null;
+                    const val = row ? (isAnt1 ? row.s1Val : row.s2Val) : null;
+                    return { x: theoRssiValues[idx], y: val };
                 });
 
                 linearityDatasets.push({

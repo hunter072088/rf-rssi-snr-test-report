@@ -121,7 +121,7 @@
                             RSSI 讀值線性度優異 (Linearity)
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
-                            7 台 DUT 在中高信號區間（-55 dBm 至 -86 dBm）表現出高度一致的線性度。實測 RSSI 與理論值的平均偏差僅在 <strong class="text-emerald-600">+0.3 ~ +0.9 dB</strong> 之間，說明接收晶片 LNA/AGC 初始分段增益對應準確。
+                            7 台 DUT 在中高信號區間（-55 dBm 至 -86 dBm）表現出高度一致的線性度。實測 RSSI 與理論值的平均偏差僅在 <strong class="text-emerald-600">+0.3 ~ +0.9 dB</strong> 之間。
                         </p>
                     </div>
 
@@ -131,7 +131,7 @@
                             雙天線通道對稱性良好 (ANT1 vs ANT2)
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
-                            ANT1 與 ANT2 端口在相同輸入功率下的 RSSI 與 SNR 讀值差異平均均小於 <strong class="text-emerald-600">0.5 dB</strong>，證實 H2-1500 內部雙天線射頻前端通道高度對稱，硬體走線與匹配網路無明顯不平衡。
+                            ANT1 與 ANT2 端口在相同輸入功率下的 RSSI 與 SNR 讀值差異平均均小於 <strong class="text-emerald-600">0.5 dB</strong>。
                         </p>
                     </div>
 
@@ -141,19 +141,11 @@
                             SNR 個體誤差問題 (SNR Variance)
                         </div>
                         <p class="text-xs text-amber-800 leading-relaxed font-medium">
-                            不同機台在相同衰減條件下的解調 SNR 出現顯著差異。部分機台（如 1001, 1005, 1006）SNR 表現良好；而另部分機台（如 1002, 1004, 1008, 1010）SNR 整體偏低，顯示系統在底層信號處理或前端硬體上可能有潛在變異，尚待釐清。
+                            不同機台在相同衰減條件下的解調 SNR 出現顯著差異。部分機台（如 1001, 1005, 1006）SNR 表現良好；而另部分機台（如 1002, 1004, 1008, 1010）SNR 整體偏低。
                         </p>
                     </div>
 
-                    <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                        <div class="flex items-center gap-2 font-semibold text-slate-800 mb-1.5">
-                            <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-bold">4</span>
-                            軟韌體評估與後續行動
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            基於上述 SNR 的個體差異，建議交由軟韌體團隊進一步評估 AGC 增益表配置或底噪補償演算法。目前數據尚不足以斷定為單一硬體或軟體問題，需軟韌體團隊與硬體部門協同會診，以確保量產機台品質之一致性。
-                        </p>
-                    </div>
+                    
                 </div>
             </div>
             
@@ -417,7 +409,7 @@
                         <div class="flex items-center gap-2">
                             <span class="text-[10px] text-slate-500 hidden sm:inline-block">可拖曳平移 / 滾輪縮放</span>
                             <button onclick="resetSpecificZoom('snrChart')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded border border-slate-300 transition shadow-sm flex items-center gap-1" title="重設縮放區間"><i class="fa-solid fa-expand"></i> 復歸</button>
-                            <button onclick="downloadChart('snrChart')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1 rounded border border-blue-200 transition shadow-sm flex items-center gap-1" title="下載圖表"><i class="fa-solid fa-download"></i> 存檔</button>
+                            
                         </div>
                     </div>
                     <div class="chart-container" style="height: 440px;">
@@ -436,7 +428,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <button onclick="resetSpecificZoom('linearityChart')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded border border-slate-300 transition shadow-sm flex items-center gap-1" title="重設縮放區間"><i class="fa-solid fa-expand"></i> 復歸</button>
-                            <button onclick="downloadChart('linearityChart')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1 rounded border border-blue-200 transition shadow-sm flex items-center gap-1" title="下載圖表"><i class="fa-solid fa-download"></i> 存檔</button>
+                            
                         </div>
                     </div>
                     <div class="chart-container">
@@ -455,7 +447,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <button onclick="resetSpecificZoom('deltaChart')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded border border-slate-300 transition shadow-sm flex items-center gap-1" title="重設縮放區間"><i class="fa-solid fa-expand"></i> 復歸</button>
-                            <button onclick="downloadChart('deltaChart')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1 rounded border border-blue-200 transition shadow-sm flex items-center gap-1" title="下載圖表"><i class="fa-solid fa-download"></i> 存檔</button>
+                            
                         </div>
                     </div>
                     <div class="chart-container">
@@ -880,7 +872,7 @@
                     maintainAspectRatio: false,
                     ...commonInteractionOptions,
                     scales: {
-                        x: { title: { display: true, text: '理論輸入強度 (Theoretical RSSI, dBm)', font: { size: 11 } } },
+                        x: { type: 'linear', title: { display: true, text: '理論輸入強度 (Theoretical RSSI, dBm)', font: { size: 11 } } },
                         y: { title: { display: true, text: '實測 RSSI (dBm)', font: { size: 11 } }, suggestedMin: -96, suggestedMax: -50 }
                     }
                 }
@@ -896,7 +888,7 @@
                     maintainAspectRatio: false,
                     ...commonInteractionOptions,
                     scales: {
-                        x: { title: { display: true, text: '理論輸入強度 (Theoretical RSSI, dBm)', font: { size: 11 } } },
+                        x: { type: 'linear', title: { display: true, text: '理論輸入強度 (Theoretical RSSI, dBm)', font: { size: 11 } } },
                         y: { 
                             title: { display: true, text: '偏差 Delta (dB)', font: { size: 11 } },
                             suggestedMin: -1,
@@ -916,7 +908,7 @@
                     maintainAspectRatio: false,
                     ...commonInteractionOptions,
                     scales: {
-                        x: { title: { display: true, text: '理論輸入強度 (Theoretical RSSI, dBm)', font: { size: 12, weight: 'bold' } } },
+                        x: { type: 'linear', title: { display: true, text: '理論輸入強度 (Theoretical RSSI, dBm)', font: { size: 12, weight: 'bold' } } },
                         y: { title: { display: true, text: '實測解調 SNR (dB)', font: { size: 12, weight: 'bold' } }, min: 0, max: 24 }
                     }
                 }
@@ -949,7 +941,7 @@
             const linearityDatasets = [
                 {
                     label: '理論基準線',
-                    data: theoRssiValues,
+                    data: theoRssiValues.map(v => ({x: v, y: v})),
                     borderColor: '#334155',
                     backgroundColor: '#334155',
                     borderWidth: 2.5,
@@ -966,7 +958,7 @@
             const snrDatasets = [
                 {
                     label: '控制門檻 (4 dB)',
-                    data: Array(attenSteps.length).fill(4),
+                    data: theoRssiValues.map(v => ({x: v, y: 4})),
                     borderColor: '#dc2626',
                     backgroundColor: '#dc2626',
                     borderWidth: 1.5,
@@ -976,7 +968,7 @@
                 },
                 {
                     label: 'WF1: BPSK (6 dB)',
-                    data: Array(attenSteps.length).fill(6),
+                    data: theoRssiValues.map(v => ({x: v, y: 6})),
                     borderColor: '#ea580c',
                     backgroundColor: '#ea580c',
                     borderWidth: 1.5,
@@ -986,7 +978,7 @@
                 },
                 {
                     label: 'WF2: QPSK 1/2 (9 dB)',
-                    data: Array(attenSteps.length).fill(9),
+                    data: theoRssiValues.map(v => ({x: v, y: 9})),
                     borderColor: '#0284c7',
                     backgroundColor: '#0284c7',
                     borderWidth: 1.5,
@@ -996,7 +988,8 @@
                 },
                 {
                     label: 'WF3: QPSK 2/3 (13 dB)',
-                    data: Array(attenSteps.length).fill(13),
+                    hidden: true,
+                    data: theoRssiValues.map(v => ({x: v, y: 13})),
                     borderColor: '#8b5cf6',
                     backgroundColor: '#8b5cf6',
                     borderWidth: 1.5,
@@ -1006,7 +999,8 @@
                 },
                 {
                     label: 'WF4: 16QAM 1/2 (16 dB)',
-                    data: Array(attenSteps.length).fill(16),
+                    hidden: true,
+                    data: theoRssiValues.map(v => ({x: v, y: 16})),
                     borderColor: '#0d9488',
                     backgroundColor: '#0d9488',
                     borderWidth: 1.5,
@@ -1016,7 +1010,8 @@
                 },
                 {
                     label: 'WF5: 16QAM 2/3 (20 dB)',
-                    data: Array(attenSteps.length).fill(20),
+                    hidden: true,
+                    data: theoRssiValues.map(v => ({x: v, y: 20})),
                     borderColor: '#475569',
                     backgroundColor: '#475569',
                     borderWidth: 1.5,
@@ -1030,19 +1025,22 @@
                 const color = dutColors[id] || '#64748b';
                 const dutData = rawDataset.filter(r => r.id === id && r.freq === selectedFreq);
 
-                const rssiVals = attenSteps.map(step => {
+                const rssiVals = attenSteps.map((step, idx) => {
                     const row = dutData.find(r => r.atten === step);
-                    return row ? (isAnt1 ? row.r1Val : row.r2Val) : null;
+                    const val = row ? (isAnt1 ? row.r1Val : row.r2Val) : null;
+                    return { x: theoRssiValues[idx], y: val };
                 });
 
-                const deltaVals = attenSteps.map(step => {
+                const deltaVals = attenSteps.map((step, idx) => {
                     const row = dutData.find(r => r.atten === step);
-                    return row ? (isAnt1 ? row.delta1 : row.delta2) : null;
+                    const val = row ? (isAnt1 ? row.delta1 : row.delta2) : null;
+                    return { x: theoRssiValues[idx], y: val };
                 });
 
-                const snrVals = attenSteps.map(step => {
+                const snrVals = attenSteps.map((step, idx) => {
                     const row = dutData.find(r => r.atten === step);
-                    return row ? (isAnt1 ? row.s1Val : row.s2Val) : null;
+                    const val = row ? (isAnt1 ? row.s1Val : row.s2Val) : null;
+                    return { x: theoRssiValues[idx], y: val };
                 });
 
                 linearityDatasets.push({
