@@ -266,9 +266,30 @@
                     bodyFont: { size: 11, family: 'monospace' },
                     borderColor: 'rgba(255, 255, 255, 0.15)',
                     borderWidth: 1
+                },
+                zoom: {
+                    zoom: {
+                        wheel: {
+                            enabled: true,
+                        },
+                        pinch: {
+                            enabled: true
+                        },
+                        mode: 'xy',
+                    },
+                    pan: {
+                        enabled: true,
+                        mode: 'xy',
+                    }
                 }
             }
         };
+
+        function resetZoom() {
+            if (linearityChart) linearityChart.resetZoom();
+            if (deltaChart) deltaChart.resetZoom();
+            if (snrChart) snrChart.resetZoom();
+        }
 
         function initCharts() {
             // Chart 1: Linearity Chart
@@ -307,7 +328,7 @@
                 }
             });
 
-            // Chart 3: SNR Chart (with 3dB threshold)
+            // Chart 3: SNR Chart (with threshold lines)
             const ctx3 = document.getElementById('snrChart').getContext('2d');
             snrChart = new Chart(ctx3, {
                 type: 'line',
@@ -334,10 +355,11 @@
             const isAnt1 = selectedAnt === 'ANT1';
 
             const fSpec = freqSpecs.find(f => f.freq === selectedFreq);
+            // Update X-axis labels to only show the theoretical RSSI value, not the attenuation
             const xLabels = attenSteps.map(atten => {
                 const totalLoss = fSpec.loss + atten;
                 const theoRssi = (fSpec.tx - totalLoss).toFixed(1);
-                return `${theoRssi} dBm (衰減${atten}dB)`;
+                return `${theoRssi} dBm`;
             });
 
             const theoRssiValues = attenSteps.map(atten => {
@@ -362,14 +384,64 @@
             // Delta Datasets
             const deltaDatasets = [];
 
-            // SNR Datasets
+            // SNR Datasets - Add all Waveform threshold lines
             const snrDatasets = [
                 {
-                    label: 'SNR門檻線 (3 dB)',
-                    data: [3, 3, 3, 3, 3],
+                    label: '控制門檻 (4 dB)',
+                    data: Array(attenSteps.length).fill(4),
                     borderColor: '#dc2626',
                     backgroundColor: '#dc2626',
-                    borderWidth: 1.8,
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: 'WF1: BPSK (6 dB)',
+                    data: Array(attenSteps.length).fill(6),
+                    borderColor: '#ea580c',
+                    backgroundColor: '#ea580c',
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: 'WF2: QPSK 1/2 (9 dB)',
+                    data: Array(attenSteps.length).fill(9),
+                    borderColor: '#0284c7',
+                    backgroundColor: '#0284c7',
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: 'WF3: QPSK 2/3 (13 dB)',
+                    data: Array(attenSteps.length).fill(13),
+                    borderColor: '#8b5cf6',
+                    backgroundColor: '#8b5cf6',
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: 'WF4: 16QAM 1/2 (16 dB)',
+                    data: Array(attenSteps.length).fill(16),
+                    borderColor: '#0d9488',
+                    backgroundColor: '#0d9488',
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: 'WF5: 16QAM 2/3 (20 dB)',
+                    data: Array(attenSteps.length).fill(20),
+                    borderColor: '#475569',
+                    backgroundColor: '#475569',
+                    borderWidth: 1.5,
                     borderDash: [4, 4],
                     pointRadius: 0,
                     fill: false
