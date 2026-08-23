@@ -136,6 +136,35 @@
 
         let linearityChart, deltaChart, snrChart;
 
+        // Custom plugin to ensure white background when saving charts
+        Chart.register({
+            id: 'customCanvasBackgroundColor',
+            beforeDraw: (chart, args, options) => {
+                const {ctx} = chart;
+                ctx.save();
+                ctx.globalCompositeOperation = 'destination-over';
+                ctx.fillStyle = options.color || '#ffffff';
+                ctx.fillRect(0, 0, chart.width, chart.height);
+                ctx.restore();
+            }
+        });
+
+        function resetSpecificZoom(chartId) {
+            if (chartId === 'snrChart' && snrChart) snrChart.resetZoom();
+            if (chartId === 'linearityChart' && linearityChart) linearityChart.resetZoom();
+            if (chartId === 'deltaChart' && deltaChart) deltaChart.resetZoom();
+        }
+
+        function downloadChart(chartId) {
+            const canvas = document.getElementById(chartId);
+            if (!canvas) return;
+            const link = document.createElement('a');
+            link.download = chartId + '_' + Date.now() + '.png';
+            link.href = canvas.toDataURL('image/png', 1.0);
+            link.click();
+        }
+
+
         const dutColors = {
             "1001": "#1f77b4",
             "1002": "#2ca02c",
@@ -268,18 +297,19 @@
                     borderWidth: 1
                 },
                 zoom: {
+                    limits: {
+                        x: {min: 'original', max: 'original'},
+                        y: {min: 'original', max: 'original'}
+                    },
                     zoom: {
-                        wheel: {
-                            enabled: true,
-                        },
-                        pinch: {
-                            enabled: true
-                        },
+                        wheel: { enabled: true, speed: 0.1 },
+                        pinch: { enabled: true },
                         mode: 'xy',
                     },
                     pan: {
                         enabled: true,
                         mode: 'xy',
+                        threshold: 10
                     }
                 }
             }

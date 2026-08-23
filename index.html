@@ -414,7 +414,11 @@
                             </h4>
                             <p class="text-xs text-slate-500 mt-0.5">橫軸為理論輸入強度 (dBm)，包含各 Waveform 之對應門檻</p>
                         </div>
-                        <span class="text-xs text-purple-700 bg-purple-50 px-2 py-1 rounded font-semibold">滑鼠懸停顯示數值 / 滾輪縮放</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] text-slate-500 hidden sm:inline-block">可拖曳平移 / 滾輪縮放</span>
+                            <button onclick="resetSpecificZoom('snrChart')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded border border-slate-300 transition shadow-sm flex items-center gap-1" title="重設縮放區間"><i class="fa-solid fa-expand"></i> 復歸</button>
+                            <button onclick="downloadChart('snrChart')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1 rounded border border-blue-200 transition shadow-sm flex items-center gap-1" title="下載圖表"><i class="fa-solid fa-download"></i> 存檔</button>
+                        </div>
                     </div>
                     <div class="chart-container" style="height: 440px;">
                         <canvas id="snrChart"></canvas>
@@ -430,7 +434,10 @@
                             </h4>
                             <p class="text-xs text-slate-500 mt-0.5">實測 RSSI vs 理論基準輸入線 (已放大 Scale 顯示差異)</p>
                         </div>
-                        <span class="text-xs text-blue-700 bg-blue-50 px-2 py-1 rounded font-semibold">滾輪縮放</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="resetSpecificZoom('linearityChart')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded border border-slate-300 transition shadow-sm flex items-center gap-1" title="重設縮放區間"><i class="fa-solid fa-expand"></i> 復歸</button>
+                            <button onclick="downloadChart('linearityChart')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1 rounded border border-blue-200 transition shadow-sm flex items-center gap-1" title="下載圖表"><i class="fa-solid fa-download"></i> 存檔</button>
+                        </div>
                     </div>
                     <div class="chart-container">
                         <canvas id="linearityChart"></canvas>
@@ -446,7 +453,10 @@
                             </h4>
                             <p class="text-xs text-slate-500 mt-0.5">Delta = 實測 RSSI - 理論值 (±1.0dB 綠色理想帶)</p>
                         </div>
-                        <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-1 rounded font-semibold">滾輪縮放</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="resetSpecificZoom('deltaChart')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded border border-slate-300 transition shadow-sm flex items-center gap-1" title="重設縮放區間"><i class="fa-solid fa-expand"></i> 復歸</button>
+                            <button onclick="downloadChart('deltaChart')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1 rounded border border-blue-200 transition shadow-sm flex items-center gap-1" title="下載圖表"><i class="fa-solid fa-download"></i> 存檔</button>
+                        </div>
                     </div>
                     <div class="chart-container">
                         <canvas id="deltaChart"></canvas>
@@ -674,6 +684,35 @@
 
         let linearityChart, deltaChart, snrChart;
 
+        // Custom plugin to ensure white background when saving charts
+        Chart.register({
+            id: 'customCanvasBackgroundColor',
+            beforeDraw: (chart, args, options) => {
+                const {ctx} = chart;
+                ctx.save();
+                ctx.globalCompositeOperation = 'destination-over';
+                ctx.fillStyle = options.color || '#ffffff';
+                ctx.fillRect(0, 0, chart.width, chart.height);
+                ctx.restore();
+            }
+        });
+
+        function resetSpecificZoom(chartId) {
+            if (chartId === 'snrChart' && snrChart) snrChart.resetZoom();
+            if (chartId === 'linearityChart' && linearityChart) linearityChart.resetZoom();
+            if (chartId === 'deltaChart' && deltaChart) deltaChart.resetZoom();
+        }
+
+        function downloadChart(chartId) {
+            const canvas = document.getElementById(chartId);
+            if (!canvas) return;
+            const link = document.createElement('a');
+            link.download = chartId + '_' + Date.now() + '.png';
+            link.href = canvas.toDataURL('image/png', 1.0);
+            link.click();
+        }
+
+
         const dutColors = {
             "1001": "#1f77b4",
             "1002": "#2ca02c",
@@ -806,18 +845,19 @@
                     borderWidth: 1
                 },
                 zoom: {
+                    limits: {
+                        x: {min: 'original', max: 'original'},
+                        y: {min: 'original', max: 'original'}
+                    },
                     zoom: {
-                        wheel: {
-                            enabled: true,
-                        },
-                        pinch: {
-                            enabled: true
-                        },
+                        wheel: { enabled: true, speed: 0.1 },
+                        pinch: { enabled: true },
                         mode: 'xy',
                     },
                     pan: {
                         enabled: true,
                         mode: 'xy',
+                        threshold: 10
                     }
                 }
             }
